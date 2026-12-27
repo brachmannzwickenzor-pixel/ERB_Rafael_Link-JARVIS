@@ -1,0 +1,152 @@
+{
+ "interactionModel": {
+  "languageModel": {
+   "invocationName": "rafael link",
+   "intents": [
+    {
+     "name": "ExecutarComandoIntent",
+     "slots": [
+      {
+       "name": "comando",
+       "type": "COMANDO"
+      },
+      {
+       "name": "pin",
+       "type": "AMAZON.FOUR_DIGIT_NUMBER"
+      }
+     ],
+     "samples": [
+      "{comando}",
+      "{comando} com o pin {pin}",
+      "{comando} com pin {pin}",
+      "{comando} pin {pin}",
+      "executar {comando} com o pin {pin}"
+     ]
+    },
+    {
+     "name": "ValidarPinIntent",
+     "slots": [
+      {
+       "name": "pin",
+       "type": "AMAZON.FOUR_DIGIT_NUMBER"
+      }
+     ],
+     "samples": [
+      "meu pin é {pin}", "minha senha é {pin}", "senha {pin}",
+      "pin {pin}",
+      "validar pin {pin}",
+      "o pin é {pin}"
+     ]
+    },
+    {
+     "name": "AMAZON.HelpIntent",
+     "samples": []
+    },
+    {
+     "name": "AMAZON.StopIntent",
+     "samples": []
+    },
+    {
+     "name": "AMAZON.CancelIntent",
+     "samples": []
+    },
+    {
+     "name": "AMAZON.FallbackIntent",
+     "samples": []
+    },
+    {
+     "name": "PerguntarJarvisIntent",
+     "slots": [
+      {
+       "name": "pergunta",
+       "type": "AMAZON.SearchQuery"
+      }
+     ],
+     "samples": [
+      "pergunta {pergunta}",
+      "pergunte ao jarvis {pergunta}",
+      "jarvis {pergunta}"
+     ]
+    },
+    {
+     "name": "RespostaIntent",
+     "samples": [
+      "qual é a resposta",
+      "qual a resposta",
+      "me diga a resposta"
+     ]
+    }
+   ],
+   "types": [
+    {
+     "name": "COMANDO",
+     "values": [
+      {
+       "name": {
+        "value": "desligar computador",
+        "synonyms": [
+         "desligar o computador",
+         "desligar o pc"
+        ]
+       }
+      },
+      {
+       "name": {
+        "value": "reiniciar computador",
+        "synonyms": [
+         "reiniciar o computador",
+         "reiniciar o pc"
+        ]
+       }
+      },
+      {
+       "name": {
+        "value": "bloquear tela",
+        "synonyms": [
+         "bloquear a tela",
+         "travar tela",
+         "bloquear o pc"
+        ]
+       }
+      },
+      {
+       "name": {
+        "value": "pausar musica",
+        "synonyms": [
+         "pausar música",
+         "pausar a música"
+        ]
+       }
+      },
+      {
+       "name": {
+        "value": "aumentar volume",
+        "synonyms": [
+         "aumentar o volume"
+        ]
+       }
+      },
+      {
+       "name": {
+        "value": "diminuir volume",
+        "synonyms": [
+         "diminuir o volume",
+         "abaixar o volume"
+        ]
+       }
+      },
+      {
+       "name": {
+        "value": "mutar",
+        "synonyms": [
+         "silenciar",
+         "tirar o som"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

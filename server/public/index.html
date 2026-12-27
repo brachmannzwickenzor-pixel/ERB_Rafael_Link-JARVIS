@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rafael Link: controle seu PC por voz</title>
+<style>
+  :root { color-scheme: dark; --fundo:#101A2B; --cartao:#1A2840; --texto:#E8EEF7; --suave:#A7B6CE; --ambar:#FFB547; }
+  body { margin:0; background:var(--fundo); color:var(--texto); font:17px/1.6 "Segoe UI",system-ui,sans-serif; }
+  main { max-width:640px; margin:auto; padding:48px 24px; }
+  h1 { font-size:clamp(34px,9vw,54px); line-height:1.1; margin:0 0 16px; }
+  p, li { color:var(--suave); }
+  .fala { background:var(--cartao); color:var(--texto); border-radius:20px 20px 20px 4px; padding:18px 22px; margin:28px 0; font-size:20px; }
+  .botao { display:block; text-align:center; padding:16px; border-radius:12px; margin:12px 0; font-weight:700; text-decoration:none; background:var(--ambar); color:var(--fundo); }
+  .botao.outro { background:var(--cartao); color:var(--texto); }
+  .botao:focus-visible { outline:3px solid var(--texto); }
+  h2 { margin-top:40px; }
+  li a { color:var(--ambar); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Seu computador obedece à sua voz</h1>
+  <p>Controle o PC com Windows pela Alexa ou pelo Telegram.</p>
+  <div class="fala">“Alexa, abrir Rafael Link.”<br>“Bloquear tela.”</div>
+  <a class="botao" id="jarvis">Baixar com Jarvis para Windows</a>
+  <a class="botao outro" id="base">Baixar versão simples, sem IA</a>
+  <h2>O que dá para fazer</h2>
+  <p>Desligar, reiniciar e bloquear o computador, pausar música e ajustar o volume. Com o Jarvis, também fazer perguntas.</p>
+  <h2>Antes de usar</h2>
+  <ul>
+    <li>Telegram: crie seu bot no @BotFather e cole o token no app (versão com Jarvis).</li>
+    <li>Jarvis: <a href="https://ollama.com/download" target="_blank" rel="noopener">baixe e instale o Ollama</a>. Depois, abra o Prompt de Comando e digite <code>ollama pull llama3.2</code>.</li>
+    <li>Alexa: é preciso ter o seu próprio servidor e a sua skill.</li>
+  </ul>
+</main>
+<script>
+  // Troque pelo seu usuário do GitHub
+  const USUARIO = "SEU_USUARIO";
+  const link = (repo, arquivo) => `https://github.com/${USUARIO}/${repo}/releases/latest/download/${arquivo}`;
+  document.getElementById("jarvis").href = link("ERB-Rafael-Link-Jarvis", "ERBRafaelLinkJarvis.exe");
+  document.getElementById("base").href = link("ERB-Rafael-Link", "ERBRafaelLink.exe");
+</script>
+</body>
+</html>

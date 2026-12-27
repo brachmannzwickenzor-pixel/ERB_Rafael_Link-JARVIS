@@ -1,0 +1,51 @@
+"""Núcleo do Jarvis: comando direto não gasta LLM; o resto vai para o Ollama local."""
+import json
+import sys
+import unicodedata
+import urllib.request
+from pathlib import Path
+
+if not getattr(sys, "frozen", False):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
+
+import comandos  # noqa: E402
+import config  # noqa: E402
+
+# Frases exatas: "como desligar o computador?" é pergunta, não ordem
+APELIDOS = {
+    "desligar": "desligar computador", "desligar o computador": "desligar computador",
+    "reiniciar": "reiniciar computador", "reiniciar o computador": "reiniciar computador",
+    "bloquear": "bloquear tela", "bloquear a tela": "bloquear tela",
+    "pausar": "pausar musica", "pausar midia": "pausar musica", "pausar a musica": "pausar musica",
+    "aumentar o volume": "aumentar volume", "diminuir o volume": "diminuir volume",
+    "silenciar": "mutar",
+}
+
+
+def normalizar(texto):
+    sem_acento = unicodedata.normalize("NFKD", texto.lower()).encode("ascii", "ignore").decode()
+    return " ".join(sem_acento.strip(" .!").split())
+
+
+def responder(texto):
+    frase = normalizar(texto)
+    comando = APELIDOS.get(frase, frase)
+    if comando in comandos.ACOES:
+        return comandos.executar(comando)
+    cfg = config.carregar()
+    corpo = {
+        "model": cfg.get("modelo", "llama3.2"),
+        "system": "Você é o Jarvis. Responda em português do Brasil, de forma curta. "
+                  "Você não executa ações no computador.",
+        "prompt": texto,
+        "stream": False,
+    }
+    pedido = urllib.request.Request(
+        cfg.get("ollama_url", "http://127.0.0.1:11434") + "/api/generate",
+        data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json"})
+    try:
+        abrir = urllib.request.build_opener(urllib.request.ProxyHandler({})).open  # sem proxy
+        with abrir(pedido, timeout=180) as resposta:
+            return json.load(resposta)["response"].strip()
+    except Exception as erro:
+        return f"Ollama indisponível ({erro}). Verifique se está aberto e se o modelo foi baixado."

@@ -1,0 +1,8 @@
+{
+  "ollama_url": "http://127.0.0.1:11434",
+  "modelo": "llama3.2",
+  "porta_local": 5005,
+  "telegram_ativo": false,
+  "telegram_token": "",
+  "telegram_chat_id": ""
+}
