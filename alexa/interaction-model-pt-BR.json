@@ -32,7 +32,9 @@
       }
      ],
      "samples": [
-      "meu pin é {pin}", "minha senha é {pin}", "senha {pin}",
+      "meu pin é {pin}",
+      "minha senha é {pin}",
+      "senha {pin}",
       "pin {pin}",
       "validar pin {pin}",
       "o pin é {pin}"
@@ -74,6 +76,23 @@
       "qual é a resposta",
       "qual a resposta",
       "me diga a resposta"
+     ]
+    },
+    {
+     "name": "ConectarPcIntent",
+     "slots": [
+      {
+       "name": "codigo",
+       "type": "AMAZON.NUMBER"
+      }
+     ],
+     "samples": [
+      "conectar novo pc",
+      "conectar novo computador",
+      "conectar pc código {codigo}",
+      "conectar novo pc código {codigo}",
+      "o código é {codigo}",
+      "código {codigo}"
      ]
     }
    ],

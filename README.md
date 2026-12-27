@@ -69,3 +69,14 @@ Ver os avisos da versão base: PIN em texto puro no `config.json`; não publique
 - Alexa: cole o novo `alexa/interaction-model-pt-BR.json`, faça o Build e publique o servidor desta pasta.
   Diga "Alexa, abrir rafael link", depois "pergunta o que é Python" e, quando pedido, "meu PIN é ...".
   Se o Jarvis demorar, diga "qual é a resposta".
+
+## Vários computadores e várias Alexas
+Cada computador tem um nome (ex.: quarto, cozinha) e cada Alexa fica ligada a um deles.
+1. No app de cada PC, escreva o nome e clique em Salvar e Conectar. Use a mesma senha nos dois.
+2. Clique em Ligar uma Alexa a este PC. Aparece um código de 6 números, válido por 10 minutos.
+3. Na Alexa daquele cômodo: "Alexa, abrir rafael link", depois "conectar novo PC" e o código.
+4. A senha é pedida só na primeira vez de cada Alexa.
+
+No plano grátis do Render o disco é apagado quando o servidor reinicia. Se a Alexa pedir de novo
+"conectar novo PC", refaça o passo 2 e 3. A senha também volta a ser pedida uma vez.
+Atualizou a skill? Cole o novo interaction-model-pt-BR.json no JSON Editor e clique em Build.

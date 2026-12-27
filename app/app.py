@@ -28,7 +28,7 @@ class App:
         self.ultimo_erro = None
         ctk.set_appearance_mode("dark")
         raiz.title("ERB Rafael Link")
-        raiz.geometry("520x800")
+        raiz.geometry("520x900")
         raiz.configure(fg_color=FUNDO)
         cfg = config.carregar()
 
@@ -47,9 +47,16 @@ class App:
         ctk.CTkLabel(cartao, text="A Alexa vai pedir essa senha antes de obedecer. Diga os 4 números. "
                      "Use a mesma senha cadastrada como PIN no servidor.", font=fonte(12),
                      text_color=SUAVE, wraplength=400, justify="left").pack(anchor="w", padx=16, pady=(4, 0))
+        self.nome = self.campo(cartao, "Nome deste computador", "ex.: quarto ou cozinha", cfg.get("nome"))
+        ctk.CTkLabel(cartao, text="Cada computador precisa de um nome diferente, só com letras e números. "
+                     "Ele serve para a Alexa saber qual PC obedecer.", font=fonte(12),
+                     text_color=SUAVE, wraplength=400, justify="left").pack(anchor="w", padx=16, pady=(4, 0))
         ctk.CTkButton(cartao, text="Salvar e Conectar", command=self.conectar, height=40,
                       fg_color=AMBAR, hover_color="#E59D30", text_color=FUNDO,
-                      font=fonte(14, "bold")).pack(fill="x", padx=16, pady=14)
+                      font=fonte(14, "bold")).pack(fill="x", padx=16, pady=(14, 6))
+        ctk.CTkButton(cartao, text="Ligar uma Alexa a este PC", command=self.pedir_codigo, height=36,
+                      fg_color=FUNDO, hover_color="#223454", text_color=TEXTO,
+                      font=fonte(13)).pack(fill="x", padx=16, pady=(0, 14))
 
         self.log = ctk.CTkTextbox(raiz, height=180, fg_color=CARTAO, text_color=TEXTO,
                                   font=fonte(13), corner_radius=14, wrap="word", state="disabled")
@@ -75,18 +82,39 @@ class App:
         if not (url.startswith("https://") or local) or not (len(pin) == 4 and pin.isdigit()):
             self.registrar("Informe uma URL https:// e uma senha de 4 números.")
             return
-        config.salvar({"url": url, "pin": pin})
+        nome = "".join(c for c in self.nome.get().lower() if c.isalnum() and c.isascii())[:20]
+        if not nome:
+            self.registrar("Dê um nome ao computador, só com letras e números. Ex.: quarto.")
+            return
+        config.salvar({"url": url, "pin": pin, "nome": nome})
         self.parar.set()
         self.parar = threading.Event()
         threading.Thread(target=self.consultar, args=(url, pin, self.parar), daemon=True).start()
-        self.registrar("Conectando...")
+        self.registrar(f"Conectando como computador \"{nome}\"...")
 
-    def pedir(self, url, pin, dados=None):
+    def pedir(self, url, pin, dados=None, metodo=None):
         pedido = urllib.request.Request(
-            url, data=json.dumps(dados).encode() if dados else None,
-            headers={"X-Pin": pin, "Content-Type": "application/json"})
+            url, data=json.dumps(dados).encode() if dados is not None else None, method=metodo,
+            headers={"X-Pin": pin, "X-Computador": config.carregar().get("nome", "principal"),
+                     "Content-Type": "application/json"})
         with urllib.request.urlopen(pedido, timeout=10) as resposta:
             return json.load(resposta)
+
+    def pedir_codigo(self):
+        """Mostra um código de 6 números para ligar uma Alexa a este PC."""
+        cfg = config.carregar()
+        if not (cfg.get("url") and cfg.get("pin") and cfg.get("nome")):
+            self.registrar("Clique em Salvar e Conectar primeiro.")
+            return
+
+        def buscar():
+            try:
+                dados = self.pedir(f"{cfg['url']}/codigo", cfg["pin"], {}, "POST")
+                self.eventos.put(("log", f"Código: {dados['codigo']}. Diga à Alexa do cômodo: "
+                                         f"conectar novo PC, código {dados['codigo']}. Vale por {dados['minutos']} minutos."))
+            except Exception as erro:
+                self.eventos.put(("log", f"Não foi possível pedir o código: {erro}"))
+        threading.Thread(target=buscar, daemon=True).start()
 
     def responder_alexa(self, url, pin, item):
         try:
