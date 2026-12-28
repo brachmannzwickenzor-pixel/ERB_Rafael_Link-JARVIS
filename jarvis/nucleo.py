@@ -28,7 +28,29 @@ def normalizar(texto):
     return " ".join(sem_acento.strip(" .!").split())
 
 
-def responder(texto, historico=None):
+ESTILOS = {
+    "calmo": "Fale com calma e paciência.",
+    "divertido": "Fale de forma leve e bem-humorada.",
+    "direto": "Vá direto ao ponto, sem enrolação.",
+}
+
+
+def instrucoes(cfg, programador):
+    partes = [
+        "Você é o Jarvis. Responda em português do Brasil. Você não executa ações no computador.",
+        ESTILOS.get(cfg.get("personalidade"), ESTILOS["calmo"]),
+        "Acompanhe o tom e o jeito de escrever da pessoa. Se ela se contradisser, siga a ideia mais "
+        "recente com gentileza, sem acusar. Não concorde com informação errada ou arriscada: avise com jeito.",
+    ]
+    if cfg.get("sobre_mim"):
+        partes.append(f"Como a pessoa gosta de ser tratada: {cfg['sobre_mim'][:300]}")
+    partes.append(
+        "Você está no modo programador. Ajude a criar apps e sites. Entregue código completo em blocos "
+        "com três crases, diga o nome de cada arquivo e como rodar." if programador else "Seja breve.")
+    return " ".join(partes)
+
+
+def responder(texto, historico=None, programador=False):
     frase = normalizar(texto)
     comando = APELIDOS.get(frase, frase)
     if comando in comandos.ACOES:
@@ -36,18 +58,18 @@ def responder(texto, historico=None):
     if frase.startswith("abrir "):
         return apps.abrir(frase[6:])
     cfg = config.carregar()
-    sistema = ("Você é o Jarvis. Responda em português do Brasil, de forma curta. "
-               "Você não executa ações no computador.")
-    mensagens = [{"role": "system", "content": sistema}]
+    mensagens = [{"role": "system", "content": instrucoes(cfg, programador)}]
     mensagens += (historico or [])[-20:]  # as últimas mensagens da mesma conversa
     mensagens.append({"role": "user", "content": texto})
-    corpo = {"model": cfg.get("modelo", "llama3.2"), "messages": mensagens, "stream": False}
+    modelo = (cfg.get("modelo_codigo", "qwen2.5-coder:7b") if programador
+              else cfg.get("modelo", "llama3.2"))
+    corpo = {"model": modelo, "messages": mensagens, "stream": False}
     pedido = urllib.request.Request(
         cfg.get("ollama_url", "http://127.0.0.1:11434") + "/api/chat",
         data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json"})
     try:
         abrir = urllib.request.build_opener(urllib.request.ProxyHandler({})).open  # sem proxy
-        with abrir(pedido, timeout=180) as resposta:
+        with abrir(pedido, timeout=600) as resposta:
             return json.load(resposta)["message"]["content"].strip()
     except Exception as erro:
-        return f"Ollama indisponível ({erro}). Verifique se está aberto e se o modelo foi baixado."
+        return f"Ollama indisponível ({erro}). Abra o Ollama e rode: ollama pull {modelo}"

@@ -4,5 +4,8 @@
   "porta_local": 5005,
   "telegram_ativo": false,
   "telegram_token": "",
-  "telegram_chat_id": ""
+  "telegram_chat_id": "",
+  "modelo_codigo": "qwen2.5-coder:7b",
+  "personalidade": "calmo",
+  "sobre_mim": ""
 }

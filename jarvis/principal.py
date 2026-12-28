@@ -59,6 +59,9 @@ class Jarvis:
         self.botao(lado, "Apagar esta conversa", self.apagar).pack(side="bottom", fill="x", padx=12, pady=(0, 12))
         self.botao(lado, "Telegram", lambda: conectar_telegram.abrir(self.app)).pack(side="bottom", fill="x", padx=12)
         self.botao(lado, "Conexão e Alexa", self.abrir_conexao).pack(side="bottom", fill="x", padx=12)
+        self.programador = ctk.CTkSwitch(lado, text="Modo programador", text_color=TEXTO, progress_color=CIANO)
+        self.programador.pack(side="bottom", anchor="w", padx=18, pady=10)
+        self.botao(lado, "Personalidade", self.personalidade).pack(side="bottom", fill="x", padx=12)
         self.menu = ctk.CTkScrollableFrame(lado, fg_color="transparent")
         self.menu.pack(fill="both", expand=True, padx=4)
 
@@ -97,10 +100,52 @@ class Jarvis:
 
     def balao(self, mensagem):
         meu = mensagem["role"] == "user"
-        ctk.CTkLabel(self.chat, text=mensagem["content"], wraplength=520, justify="left",
-                     fg_color=CARTAO if meu else "transparent", corner_radius=16, text_color=TEXTO,
-                     font=ctk.CTkFont("Segoe UI", 15)).pack(anchor="e" if meu else "w", padx=14, pady=6, ipady=8, ipadx=8)
+        # Partes ímpares, entre três crases, são código
+        partes = [mensagem["content"]] if meu else mensagem["content"].split("```")
+        for numero, parte in enumerate(partes):
+            if numero % 2:
+                self.codigo(parte.split("\n", 1)[-1].rstrip())
+            elif parte.strip():
+                ctk.CTkLabel(self.chat, text=parte.strip(), wraplength=520, justify="left",
+                             fg_color=CARTAO if meu else "transparent", corner_radius=16, text_color=TEXTO,
+                             font=ctk.CTkFont("Segoe UI", 15)).pack(
+                    anchor="e" if meu else "w", padx=14, pady=6, ipady=8, ipadx=8)
         self.janela.after(60, lambda: self.chat._parent_canvas.yview_moveto(1.0))
+
+    def codigo(self, texto):
+        quadro = ctk.CTkFrame(self.chat, fg_color=LATERAL, corner_radius=12)
+        quadro.pack(fill="x", padx=14, pady=6)
+
+        def copiar():
+            self.janela.clipboard_clear()
+            self.janela.clipboard_append(texto)
+
+        ctk.CTkButton(quadro, text="Copiar", width=80, height=28, fg_color=CARTAO,
+                      command=copiar).pack(anchor="e", padx=8, pady=(8, 0))
+        caixa = ctk.CTkTextbox(quadro, height=min(360, 22 * (texto.count("\n") + 2)), wrap="none",
+                               fg_color=LATERAL, text_color=TEXTO, font=ctk.CTkFont("Consolas", 13))
+        caixa.insert("1.0", texto)
+        caixa.configure(state="disabled")
+        caixa.pack(fill="x", padx=8, pady=8)
+
+    def personalidade(self):
+        cfg = config.carregar()
+        tela = ctk.CTkToplevel(self.janela)
+        tela.title("Personalidade")
+        tela.geometry("420x260")
+        estilo = ctk.CTkSegmentedButton(tela, values=["calmo", "divertido", "direto"])
+        estilo.set(cfg.get("personalidade", "calmo"))
+        estilo.pack(padx=20, pady=(24, 16), fill="x")
+        ctk.CTkLabel(tela, text="Como você gosta de ser tratado(a)?").pack(anchor="w", padx=20)
+        sobre = ctk.CTkEntry(tela, height=40)
+        sobre.insert(0, cfg.get("sobre_mim", ""))
+        sobre.pack(padx=20, pady=8, fill="x")
+
+        def salvar():
+            config.salvar({"personalidade": estilo.get(), "sobre_mim": sobre.get().strip()})
+            tela.destroy()
+
+        ctk.CTkButton(tela, text="Salvar", command=salvar).pack(padx=20, pady=16, fill="x")
 
     def desenhar_chat(self):
         for item in self.chat.winfo_children():
@@ -144,8 +189,10 @@ class Jarvis:
         self.desenhar_chat()
         self.ocupado = True
 
+        programador = bool(self.programador.get())
+
         def pensar():
-            resposta = nucleo.responder(texto, historico)
+            resposta = nucleo.responder(texto, historico, programador)
             self.fila.put(("resposta", conversa, resposta, em_voz))
         threading.Thread(target=pensar, daemon=True).start()
 
@@ -172,7 +219,7 @@ class Jarvis:
                 if conversa is self.atual:
                     self.balao(conversa["mensagens"][-1])
                 if em_voz:
-                    threading.Thread(target=voz.falar, args=(resposta,), daemon=True).start()
+                    threading.Thread(target=voz.falar, args=(resposta.split("```")[0] or "O código está na tela.",), daemon=True).start()
             else:
                 self.falar_botao.configure(state="normal", text="🎤 Falar")
                 if tipo == "ouvido" and dados[0]:
