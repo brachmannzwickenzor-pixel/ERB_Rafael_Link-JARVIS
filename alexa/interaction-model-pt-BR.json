@@ -94,6 +94,22 @@
       "o código é {codigo}",
       "código {codigo}"
      ]
+    },
+    {
+     "name": "AbrirProgramaIntent",
+     "slots": [
+      {
+       "name": "programa",
+       "type": "AMAZON.SearchQuery"
+      }
+     ],
+     "samples": [
+      "abrir {programa}",
+      "abre {programa}",
+      "abra {programa}",
+      "abrir o programa {programa}",
+      "abrir o aplicativo {programa}"
+     ]
     }
    ],
    "types": [

@@ -94,6 +94,15 @@ function perguntar(pergunta, pc) {
   return entregar(id);
 }
 
+// Pede ao PC para abrir um programa (o app só abre o que está instalado)
+function abrirPrograma(programa, pc) {
+  const nome = String(programa).slice(0, 60);
+  const fila = filaDe(pc);
+  fila.push({ id: crypto.randomUUID(), tipo: 'abrir', programa: nome, criado: Date.now() });
+  if (fila.length > 10) fila.splice(0, fila.length - 10);
+  return falar(`Certo. Procurando ${nome} no computador ${pc}.`);
+}
+
 function tratar(corpo) {
   const req = corpo.request;
   if (req.type === 'LaunchRequest') {
@@ -118,6 +127,15 @@ function tratar(corpo) {
       ligacoes[aparelho] = item.nome;
       salvarLigacoes();
       return falar(`Pronto. Esta Alexa agora controla o computador ${item.nome}.`);
+    }
+    case 'AbrirProgramaIntent': {
+      if (!pc) return falar('Esta Alexa ainda não está ligada a um computador. Diga: conectar novo PC.', false);
+      const programa = lerSlot(intent, 'programa');
+      if (!programa) return falar('Qual programa?', false, sessao);
+      if (!ligacoes[`${aparelho}:ok`]) {
+        return falar('Qual é a senha? Diga: minha senha é, e os números.', false, { programa });
+      }
+      return abrirPrograma(programa, pc);
     }
     case 'PerguntarJarvisIntent': {
       if (!pc) return falar('Esta Alexa ainda não está ligada a um computador. Diga: conectar novo PC.', false);
@@ -144,6 +162,7 @@ function tratar(corpo) {
         ligacoes[`${aparelho}:ok`] = true;
         salvarLigacoes();
       }
+      if (!comando && sessao.programa) return abrirPrograma(sessao.programa, pc);
       if (!comando) {
         return sessao.pergunta ? perguntar(sessao.pergunta, pc) : falar('Senha correta.', false, AUTORIZADO);
       }

@@ -10,6 +10,7 @@ from pathlib import Path
 import customtkinter as ctk
 from PIL import Image
 
+import apps
 import comandos
 import config
 
@@ -154,7 +155,9 @@ class App:
                     break
                 self.eventos.put(("status", True))
                 for item in dados["comandos"]:
-                    if item.get("tipo") != "pergunta":
+                    if item.get("tipo") == "abrir":
+                        self.eventos.put(("log", apps.abrir(item["programa"])))
+                    elif item.get("tipo") != "pergunta":
                         self.eventos.put(("log", comandos.executar(item["comando"])))
                     elif self.ao_perguntar:
                         self.eventos.put(("log", f"Alexa perguntou: {item['pergunta']}"))

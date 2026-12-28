@@ -8,6 +8,7 @@ from pathlib import Path
 if not getattr(sys, "frozen", False):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
+import apps  # noqa: E402
 import comandos  # noqa: E402
 import config  # noqa: E402
 
@@ -32,6 +33,8 @@ def responder(texto, historico=None):
     comando = APELIDOS.get(frase, frase)
     if comando in comandos.ACOES:
         return comandos.executar(comando)
+    if frase.startswith("abrir "):
+        return apps.abrir(frase[6:])
     cfg = config.carregar()
     sistema = ("Você é o Jarvis. Responda em português do Brasil, de forma curta. "
                "Você não executa ações no computador.")
