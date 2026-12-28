@@ -27,25 +27,24 @@ def normalizar(texto):
     return " ".join(sem_acento.strip(" .!").split())
 
 
-def responder(texto):
+def responder(texto, historico=None):
     frase = normalizar(texto)
     comando = APELIDOS.get(frase, frase)
     if comando in comandos.ACOES:
         return comandos.executar(comando)
     cfg = config.carregar()
-    corpo = {
-        "model": cfg.get("modelo", "llama3.2"),
-        "system": "Você é o Jarvis. Responda em português do Brasil, de forma curta. "
-                  "Você não executa ações no computador.",
-        "prompt": texto,
-        "stream": False,
-    }
+    sistema = ("Você é o Jarvis. Responda em português do Brasil, de forma curta. "
+               "Você não executa ações no computador.")
+    mensagens = [{"role": "system", "content": sistema}]
+    mensagens += (historico or [])[-20:]  # as últimas mensagens da mesma conversa
+    mensagens.append({"role": "user", "content": texto})
+    corpo = {"model": cfg.get("modelo", "llama3.2"), "messages": mensagens, "stream": False}
     pedido = urllib.request.Request(
-        cfg.get("ollama_url", "http://127.0.0.1:11434") + "/api/generate",
+        cfg.get("ollama_url", "http://127.0.0.1:11434") + "/api/chat",
         data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json"})
     try:
         abrir = urllib.request.build_opener(urllib.request.ProxyHandler({})).open  # sem proxy
         with abrir(pedido, timeout=180) as resposta:
-            return json.load(resposta)["response"].strip()
+            return json.load(resposta)["message"]["content"].strip()
     except Exception as erro:
         return f"Ollama indisponível ({erro}). Verifique se está aberto e se o modelo foi baixado."

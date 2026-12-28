@@ -1,3 +1,5 @@
 customtkinter
 vosk
 sounddevice
+keyring
+pillow

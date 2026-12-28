@@ -80,3 +80,13 @@ Cada computador tem um nome (ex.: quarto, cozinha) e cada Alexa fica ligada a um
 No plano grátis do Render o disco é apagado quando o servidor reinicia. Se a Alexa pedir de novo
 "conectar novo PC", refaça o passo 2 e 3. A senha também volta a ser pedida uma vez.
 Atualizou a skill? Cole o novo interaction-model-pt-BR.json no JSON Editor e clique em Build.
+
+## Onde ficam suas configurações
+- O config.json fica em `%APPDATA%\ERBRafaelLink`. Cole isso na barra do Explorador para abrir.
+- A senha e o token do Telegram ficam no Cofre de Credenciais do Windows, não no arquivo.
+- Para levar o app no HD: crie um arquivo vazio `modo-portatil.txt` ao lado do `.exe`. Aí o config.json
+  fica ao lado dele e a senha volta a ficar no arquivo, porque o cofre não viaja entre PCs.
+- Desligar e reiniciar sempre pedem confirmação na tela, e cancelam sozinhos em 20 segundos.
+
+## Conversas do Jarvis
+A barra lateral guarda as conversas neste computador (`conversas.json`, na mesma pasta do config). A conexão e a Alexa ficam em **Conexão e Alexa**.

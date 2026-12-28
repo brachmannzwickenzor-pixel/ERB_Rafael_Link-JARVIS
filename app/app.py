@@ -1,14 +1,35 @@
 """ERB Rafael Link - cliente Windows com interface moderna."""
 import json
 import queue
+import sys
 import threading
 import time
 import urllib.request
+from pathlib import Path
 
 import customtkinter as ctk
+from PIL import Image
 
 import comandos
 import config
+
+# Dentro do .exe, o logo fica na pasta temporária do PyInstaller
+RECURSOS = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+
+
+def logo(tamanho):
+    imagem = Image.open(RECURSOS / "logo.png")
+    return ctk.CTkImage(imagem, imagem, size=(tamanho, tamanho))
+
+
+def icone(janela):
+    """Ícone da janela. O atraso evita que o customtkinter o troque pelo dele."""
+    def aplicar():
+        try:
+            janela.iconbitmap(str(RECURSOS / "logo.ico"))
+        except Exception:
+            pass
+    janela.after(300, aplicar)
 
 INTERVALO = 2.5  # segundos entre consultas
 FUNDO, CARTAO, TEXTO, SUAVE = "#101A2B", "#1A2840", "#E8EEF7", "#8FA1BD"
@@ -32,7 +53,8 @@ class App:
         raiz.configure(fg_color=FUNDO)
         cfg = config.carregar()
 
-        ctk.CTkLabel(raiz, text="Rafael Link", font=fonte(28, "bold"),
+        icone(raiz)
+        ctk.CTkLabel(raiz, text="  Rafael Link", image=logo(52), compound="left", font=fonte(28, "bold"),
                      text_color=TEXTO).pack(anchor="w", padx=24, pady=(20, 0))
         self.status = ctk.CTkLabel(raiz, text="●  Desconectado", font=fonte(15, "bold"), text_color=ERRO)
         self.status.pack(anchor="w", padx=24)
