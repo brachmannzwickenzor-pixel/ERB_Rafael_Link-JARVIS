@@ -52,14 +52,15 @@ class Jarvis:
         lado = ctk.CTkFrame(janela, width=270, corner_radius=0, fg_color=LATERAL)
         lado.pack(side="left", fill="y")
         lado.pack_propagate(False)
-        ctk.CTkLabel(lado, text="  Jarvis", image=logo(44), compound="left", text_color=TEXTO,
-                     font=ctk.CTkFont("Segoe UI", 24, "bold")).pack(anchor="w", padx=16, pady=(18, 14))
+        self.titulo = ctk.CTkLabel(lado, text="  Jarvis", image=logo(44), compound="left", text_color=TEXTO,
+                     font=ctk.CTkFont("Segoe UI", 24, "bold"))
+        self.titulo.pack(anchor="w", padx=16, pady=(18, 14))
         self.botao(lado, "+  Nova conversa", self.nova, CARTAO).pack(fill="x", padx=12)
         ctk.CTkLabel(lado, text="Conversas", text_color=SUAVE).pack(anchor="w", padx=18, pady=(14, 0))
         self.botao(lado, "Apagar esta conversa", self.apagar).pack(side="bottom", fill="x", padx=12, pady=(0, 12))
         self.botao(lado, "Telegram", lambda: conectar_telegram.abrir(self.app)).pack(side="bottom", fill="x", padx=12)
         self.botao(lado, "Conexão e Alexa", self.abrir_conexao).pack(side="bottom", fill="x", padx=12)
-        self.programador = ctk.CTkSwitch(lado, text="Modo programador", text_color=TEXTO, progress_color=CIANO)
+        self.programador = ctk.CTkSwitch(lado, text="Jarvis Code", command=self.trocar_modo, text_color=TEXTO, progress_color=CIANO)
         self.programador.pack(side="bottom", anchor="w", padx=18, pady=10)
         self.botao(lado, "Personalidade", self.personalidade).pack(side="bottom", fill="x", padx=12)
         self.menu = ctk.CTkScrollableFrame(lado, fg_color="transparent")
@@ -85,6 +86,11 @@ class Jarvis:
     def botao(self, pai, texto, acao, cor="transparent"):
         return ctk.CTkButton(pai, text=texto, command=acao, fg_color=cor, hover_color=CARTAO,
                              text_color=TEXTO, anchor="w", height=36)
+
+    def trocar_modo(self):
+        codigo = bool(self.programador.get())
+        self.titulo.configure(text="  Jarvis Code" if codigo else "  Jarvis")
+        self.entrada.configure(placeholder_text="O que vamos programar?" if codigo else "Pergunte ao Jarvis")
 
     def abrir_conexao(self):
         self.conexao.deiconify()

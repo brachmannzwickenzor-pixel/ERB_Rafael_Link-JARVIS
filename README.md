@@ -91,7 +91,7 @@ Atualizou a skill? Cole o novo interaction-model-pt-BR.json no JSON Editor e cli
 ## Conversas do Jarvis
 A barra lateral guarda as conversas neste computador (`conversas.json`, na mesma pasta do config). A conexão e a Alexa ficam em **Conexão e Alexa**.
 
-## Personalidade e modo programador
+## Personalidade e Jarvis Code
 - **Personalidade**: escolha calmo, divertido ou direto e escreva como gosta de ser tratado.
-- **Modo programador**: antes, rode `ollama pull qwen2.5-coder:7b` (download de cerca de 5 GB; o ideal é ter 8 GB de RAM ou mais).
+- **Jarvis Code** (chave na lateral): antes, rode `ollama pull qwen2.5-coder:7b` (download de cerca de 5 GB; o ideal é ter 8 GB de RAM ou mais).
   Confira o código antes de usar. O modelo pode errar.

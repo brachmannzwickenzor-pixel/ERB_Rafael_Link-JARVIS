@@ -45,7 +45,7 @@ def instrucoes(cfg, programador):
     if cfg.get("sobre_mim"):
         partes.append(f"Como a pessoa gosta de ser tratada: {cfg['sobre_mim'][:300]}")
     partes.append(
-        "Você está no modo programador. Ajude a criar apps e sites. Entregue código completo em blocos "
+        "Você está no modo Jarvis Code, de programação. Ajude a criar apps e sites. Entregue código completo em blocos "
         "com três crases, diga o nome de cada arquivo e como rodar." if programador else "Seja breve.")
     return " ".join(partes)
 
